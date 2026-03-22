@@ -8,7 +8,7 @@ public class Drink {
     private String name;
 
     public Drink(String name) {
-        recipeElements = new ArrayList<>();
+        recipeElements = new ArrayList<Element>();
         this.name = name;
     }
 
@@ -17,8 +17,10 @@ public class Drink {
     }
 
     public void prepare() {
+        int level = 1;
+        System.out.println("Готовим " + name);
         for (Element element : recipeElements) {
-            element.execute();
+            element.execute(level);
         }
     }
 

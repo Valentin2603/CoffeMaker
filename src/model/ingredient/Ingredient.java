@@ -12,7 +12,10 @@ public abstract class Ingredient implements Element {
     public abstract String describe();
 
     @Override
-    public void execute() {
+    public void execute(int level) {
+        for (int i = 0; i < level; ++i) {
+            System.out.print("  ");
+        }
         System.out.println(describe() + " (" + netto + " грамм)");
     }
 }

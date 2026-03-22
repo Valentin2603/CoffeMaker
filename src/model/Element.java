@@ -1,5 +1,5 @@
 package model;
 
 public interface Element {
-    void execute();
+    void execute(int level);
 }
