@@ -8,7 +8,7 @@ import model.ingredient.*;
 import java.util.*;
 
 public class Menu {
-    private DrinkManager drinkManager;
+    private final DrinkManager drinkManager;
     private static Scanner sc;
 
     public Menu() {
@@ -35,7 +35,18 @@ public class Menu {
         }
     }
 
+    private boolean isEmpty() {
+        if (drinkManager.size() == 0) {
+            System.out.println("Список напитков пуст");
+            return true;
+        }
+        return false;
+    }
+
     private void see() {
+        boolean flag = isEmpty();
+        if (flag) return;
+
         System.out.println("Напитки:\n");
         for (int i = 1; i <= drinkManager.size(); ++i) {
             Drink drink = drinkManager.getElementByIndex(i-1);
@@ -44,6 +55,8 @@ public class Menu {
     }
 
     private void prepare() {
+        boolean flag = isEmpty();
+        if (flag) return;
         System.out.println("Напитки:\n");
         for (int i = 1; i <= drinkManager.size(); ++i) {
             Drink drink = drinkManager.getElementByIndex(i-1);
@@ -56,23 +69,25 @@ public class Menu {
 
     private int chooseAction() {
         System.out.println("Выберите действие:");
-        System.out.println("1. Добавить\n" +
-                "2. Перемешать\n" +
-                "3. Вскипятить\n" +
-                "4. Пролить\n" +
-                "5. Перемолоть\n" +
-                "6. Взбить");
+        System.out.println("""
+                1. Добавить
+                2. Перемешать
+                3. Вскипятить
+                4. Пролить
+                5. Перемолоть
+                6. Взбить""");
 
         return readChoice(1, 6);
     }
 
     private int chooseIngredient() {
         System.out.println("Выберите ингредиент:");
-        System.out.println("1. Вода\n" +
-                "2. Молоко\n" +
-                "3. Кофейное зерно\n" +
-                "4. Сироп\n" +
-                "5. Лёд");
+        System.out.println("""
+                1. Вода
+                2. Молоко
+                3. Кофейное зерно
+                4. Сироп
+                5. Лёд""");
 
         return readChoice(1, 5);
     }
@@ -130,6 +145,7 @@ public class Menu {
         int choiceAction = chooseAction();
         Action action = buildAction(choiceAction);
         while (true) {
+            assert action != null;
             System.out.println(action.describe() + "\n" +
                     "1. Добавить действие\n" +
                     "2. Добавить ингредиент\n" +
@@ -177,13 +193,19 @@ public class Menu {
     private void create() {
         System.out.print("Введите название: ");
         String name = sc.nextLine();
-
-        Drink drink = new Drink(name, createRecipe());
+        List<Action> recipe = createRecipe();
+        if (recipe.isEmpty()) {
+            System.out.println("Нельзя создать напиток без рецепта");
+            return;
+        }
+        Drink drink = new Drink(name, recipe);
         drinkManager.add(drink);
 
     }
 
     private void remove() {
+        boolean flag = isEmpty();
+        if (flag) return;
         see();
         int choice = readChoice(1, drinkManager.size());
         drinkManager.remove(choice-1);
@@ -200,6 +222,8 @@ public class Menu {
     }
 
     private void update() {
+        boolean flag = isEmpty();
+        if (flag) return;
         System.out.println("Выберите напиток для изменения:");
         see();
 
@@ -220,14 +244,18 @@ public class Menu {
             System.out.println("2. Просмотреть");
             System.out.println("3. Обновить");
             System.out.println("4. Удалить");
+            System.out.println("5. Выйти");
 
-            int choice = readChoice(1,4);
+            int choice = readChoice(1,5);
 
             switch (choice) {
                 case 1 -> create();
                 case 2 -> prepare();
                 case 3 -> update();
                 case 4 -> remove();
+                case 5 -> {
+                    return;
+                }
             }
         }
     }
