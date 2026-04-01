@@ -2,6 +2,7 @@ package app;
 
 import model.Drink;
 import model.DrinkManager;
+import model.Element;
 import model.action.*;
 import model.ingredient.*;
 
@@ -67,56 +68,33 @@ public class Menu {
         }
     }
 
-    private int chooseAction() {
-        System.out.println("Выберите действие:");
+    private int chooseElement() {
+        System.out.println("Выберите элемент:");
         System.out.println("""
                 1. Добавить
                 2. Перемешать
                 3. Вскипятить
                 4. Пролить
                 5. Перемолоть
-                6. Взбить""");
+                6. Взбить
+                7. Вода
+                8. Молоко
+                9. Кофейное зерно
+                10. Сироп
+                11. Лёд""");
 
-        return readChoice(1, 6);
+        return readChoice(1, 11);
     }
 
-    private int chooseIngredient() {
-        System.out.println("Выберите ингредиент:");
-        System.out.println("""
-                1. Вода
-                2. Молоко
-                3. Кофейное зерно
-                4. Сироп
-                5. Лёд""");
-
-        return readChoice(1, 5);
+    private int AskForNetto() {
+        System.out.println("Введите массу продукта:");
+        int netto = sc.nextInt();
+        sc.nextLine();
+        return netto;
     }
 
-    private Ingredient buildIngredient(int choice, double netto) {
+    private Element buildElement(int choice) {
 
-        switch (choice) {
-            case 1 -> {
-                return new Water(netto);
-            }
-            case 2 -> {
-                return new Milk(netto);
-            }
-            case 3 -> {
-                return new CoffeeBeans(netto);
-            }
-            case 4 -> {
-                return new Syrup(netto);
-            }
-            case 5 -> {
-                return new Ice(netto);
-            }
-            default -> System.out.println("Неправильный ввод");
-        }
-
-        return null;
-    }
-
-    private Action buildAction(int choice) {
         switch (choice) {
             case 1 -> {
                 return new Add();
@@ -136,68 +114,62 @@ public class Menu {
             case 6 -> {
                 return new Whip();
             }
+            case 7 -> {
+                int netto = AskForNetto();
+                return new Water(netto);
+            }
+            case 8 -> {
+                int netto = AskForNetto();
+                return new Milk(netto);
+            }
+            case 9 -> {
+                int netto = AskForNetto();
+                return new CoffeeBeans(netto);
+            }
+            case 10 -> {
+                int netto = AskForNetto();
+                return new Syrup(netto);
+            }
+            case 11 -> {
+                int netto = AskForNetto();
+                return new Ice(netto);
+            }
             default -> System.out.println("Неправильный ввод");
         }
+
         return null;
     }
 
-    private Action createActionRecursive() {
-        int choiceAction = chooseAction();
-        Action action = buildAction(choiceAction);
-        while (true) {
-            assert action != null;
-            System.out.println(action.describe() + "\n" +
-                    "1. Добавить действие\n" +
-                    "2. Добавить ингредиент\n" +
-                    "0. Завершить");
-            int choiceType = readChoice(0, 2);
 
-            switch (choiceType) {
-                case 2: {
-                    System.out.println("Введите массу продукта: ");
-                    double netto = sc.nextInt();
-                    sc.nextLine();
-                    Ingredient ingredient = buildIngredient(chooseIngredient(), netto);
-                    action.add(ingredient);
-                    break;
+    private Element createElementRecursive() {
+        int choiceElement = chooseElement();
+        Element rootElement = buildElement(choiceElement);
+        while (true) {
+            if (rootElement instanceof Action action) {
+                System.out.println("Уровень вложенности - " + rootElement.describe() + "\n");
+                System.out.println("1) добавить элемент\n" +
+                        "2) выйти из вложенности");
+
+                int choice = readChoice(1, 2);
+                if (choice == 2) {
+                    return rootElement;
                 }
-                case 1: {
-                    Action recursiveAction = createActionRecursive();
-                    action.add(recursiveAction);
-                    break;
-                }
-                case 0: {
-                    return action;
-                }
+
+                Element element = createElementRecursive();
+                action.add(element);
+
+            } else if (rootElement instanceof Ingredient ingredient) {
+                return ingredient;
             }
         }
-    }
 
-    private List<Action> createRecipe() {
-        List<Action> recipe = new ArrayList<>();
-
-        while (true) {
-            System.out.println("1. Добавить действие\n" +
-                    "0. Завершить");
-            int choice = readChoice(0, 1);
-            if (choice == 0) {
-                break;
-            }
-            Action action = createActionRecursive();
-            recipe.add(action);
-        }
-
-        return recipe;
     }
 
     private void create() {
         System.out.print("Введите название: ");
         String name = sc.nextLine();
-        List<Action> recipe = createRecipe();
-        if (recipe.isEmpty()) {
-            System.out.println("Нельзя создать напиток без рецепта");
-            return;
-        }
+        Element recipe = createElementRecursive();
+
         Drink drink = new Drink(name, recipe);
         drinkManager.add(drink);
 
@@ -218,7 +190,7 @@ public class Menu {
     }
 
     private void updateRecipe(int choice) {
-        drinkManager.updateDrinkElements(choice-1, createRecipe());
+        drinkManager.updateDrinkElements(choice-1, createElementRecursive());
     }
 
     private void update() {

@@ -2,38 +2,33 @@ package model;
 
 import model.action.Action;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class Drink {
-    private List<Action> recipeElements;
+    private Element recipeElement;
     private String name;
 
-    public Drink(String name, List<Action> elements) {
-        recipeElements = new ArrayList<Action>(elements);
+    public Drink(String name, Element element) {
+        recipeElement = element;
         this.name = name;
-    }
-
-    public void add(Action action) {
-        recipeElements.add(action);
     }
 
     public String getName() {
         return name;
     }
 
+    public void setRecipeElement(Element userRecipeElement) {
+        recipeElement = userRecipeElement;
+    }
+
     public void setName(String name) {
         this.name = name;
     }
 
-    public void setElements(List<Action> elements) {
-        recipeElements = elements;
-    }
-
     public void prepare() {
         int level = 1;
-        for (Element element : recipeElements) {
-            element.execute(level);
+        if (recipeElement instanceof Action action) {
+            action.execute(level);
+        } else {
+            System.out.println(recipeElement.describe());
         }
     }
 

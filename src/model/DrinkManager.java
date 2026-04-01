@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DrinkManager {
-    private List<Drink> drinks;
+    private final List<Drink> drinks;
 
     public DrinkManager() {
         drinks = new ArrayList<>();
@@ -33,8 +33,8 @@ public class DrinkManager {
         drinks.get(index).setName(name);
     }
 
-    public void updateDrinkElements(int index, List<Action> actions) {
-        drinks.get(index).setElements(actions);
+    public void updateDrinkElements(int index, Element element) {
+        drinks.get(index).setRecipeElement(element);
     }
 
 }
